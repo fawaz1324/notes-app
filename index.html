@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مؤقت التحدي</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      color: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .box {
+      width: 100%; max-width: 430px; background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 22px; padding: 22px; text-align: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    }
+    h1 { margin: 0 0 12px; font-size: 22px; }
+    .presets { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .time-big {
+      font-size: 48px; font-weight: 800; direction: ltr;
+      background: #020617; padding: 14px; border-radius: 16px; margin-bottom: 14px; color: #38bdf8;
+    }
+    .btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+    button {
+      border: none; border-radius: 11px; padding: 9px 14px; font-weight: bold; cursor: pointer; font-size: 13px;
+    }
+    .p-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .go { background: #16a34a; color: white; }
+    .stop { background: #f59e0b; color: #0f172a; }
+    .rst { background: #dc2626; color: white; }
+    .win-box {
+      background: rgba(255,255,255,0.06); border-radius: 14px; padding: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="box">
+  <h1>⏱️ مؤقت التحدي</h1>
+  <div class="presets">
+    <button class="p-btn" onclick="setSeconds(30)">30 ث</button>
+    <button class="p-btn" onclick="setSeconds(60)">1 د</button>
+    <button class="p-btn" onclick="setSeconds(300)">5 د</button>
+    <button class="p-btn" onclick="setSeconds(1500)">25 د</button>
+  </div>
+  <div class="time-big" id="clock">01:00</div>
+  <div class="btns">
+    <button class="go" onclick="startTimer()">ابدأ</button>
+    <button class="stop" onclick="pauseTimer()">إيقاف</button>
+    <button class="rst" onclick="resetTimer()">تصفير</button>
+  </div>
+  <div class="win-box">
+    <span>🏆 جولات مكتملة: <b id="roundsCount">0</b></span>
+    <button class="p-btn" onclick="addRound()">+1 جولة</button>
+  </div>
+</div>
+<script>
+  const KEY = 'challenge_timer_v1';
+  let saved = JSON.parse(localStorage.getItem(KEY)) || { base: 60, left: 60, rounds: 0 };
+  let baseSec = saved.base, leftSec = saved.left, rounds = saved.rounds, iv = null;
+
+  function persist() {
+    localStorage.setItem(KEY, JSON.stringify({ base: baseSec, left: leftSec, rounds }));
+  }
+  function fmt(s) {
+    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const r = String(s % 60).padStart(2, '0');
+    return `${m}:${r}`;
+  }
+  function draw() {
+    document.getElementById('clock').textContent = fmt(leftSec);
+    document.getElementById('roundsCount').textContent = rounds;
+  }
+  function setSeconds(sec) {
+    pauseTimer();
+    baseSec = leftSec = sec;
+    persist(); draw();
+  }
+  function startTimer() {
+    if (iv || leftSec <= 0) return;
+    iv = setInterval(() => {
+      leftSec--;
+      if (leftSec <= 0) {
+        leftSec = 0; pauseTimer(); rounds++;
+      }
+      persist(); draw();
+    }, 1000);
+  }
+  function pauseTimer() { clearInterval(iv); iv = null; }
+  function resetTimer() { pauseTimer(); leftSec = baseSec; persist(); draw(); }
+  function addRound() { rounds++; persist(); draw(); }
+  draw();
+</script>
+</body>
+</html>
